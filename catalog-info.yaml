@@ -1,0 +1,40 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: test
+  description: "This is a test repository to try out the template functionality of backstage"
+spec:
+  type: service
+  lifecycle: experimental
+  owner: group:default/backstage-admins
+  system: homelab
+  providesApis:
+    - api:default/test-api
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: test-api
+  description: OpenAPI health check contract for test.
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: group:default/backstage-admins
+  system: homelab
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: test Health API
+      version: 1.0.0
+    paths:
+      /health:
+        get:
+          summary: Check service health
+          responses:
+            '200':
+              description: Service is healthy
+              content:
+                text/plain:
+                  schema:
+                    type: string
+                  example: ok

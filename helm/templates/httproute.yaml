@@ -1,0 +1,37 @@
+{{- if .Values.httpRoute.enabled -}}
+{{- $fullName := include "test.fullname" . -}}
+{{- $parentRefs := required "httpRoute.parentRefs must include at least one Gateway reference when HTTPRoute is enabled" .Values.httpRoute.parentRefs -}}
+{{- $apiVersion := "" -}}
+{{- if .Capabilities.APIVersions.Has "gateway.networking.k8s.io/v1/HTTPRoute" -}}
+{{- $apiVersion = "gateway.networking.k8s.io/v1" -}}
+{{- else if .Capabilities.APIVersions.Has "gateway.networking.k8s.io/v1beta1/HTTPRoute" -}}
+{{- $apiVersion = "gateway.networking.k8s.io/v1beta1" -}}
+{{- else -}}
+{{- fail "HTTPRoute is enabled but neither gateway.networking.k8s.io/v1 nor v1beta1 HTTPRoute is available" -}}
+{{- end }}
+apiVersion: {{ $apiVersion }}
+kind: HTTPRoute
+metadata:
+  name: {{ $fullName }}
+  labels:
+    {{- include "test.labels" . | nindent 4 }}
+  {{- with .Values.httpRoute.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  parentRefs:
+    {{- toYaml $parentRefs | nindent 4 }}
+  {{- with .Values.httpRoute.hostnames }}
+  hostnames:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: {{ $fullName }}
+          port: {{ .Values.service.port }}
+{{- end }}
