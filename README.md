@@ -28,8 +28,10 @@ changes.
 
 GitHub Actions runs the tests and builds the container on pull requests. Pushes
 to `main` publish the image to GitHub Container Registry with `latest` and
-commit-SHA tags. The first published GHCR package may need to be made public in
-its GitHub package settings for unauthenticated Kubernetes pulls.
+commit-SHA tags. Publishing requires a classic personal access token with the
+`write:packages` scope, saved as the repository Actions secret `GHCR_TOKEN`.
+The first published GHCR package is private by default; make it public in
+GitHub Packages if you need unauthenticated Kubernetes pulls.
 
 ```sh
 docker build -t ghcr.io/Kallepan/test:latest .
